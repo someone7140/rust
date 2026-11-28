@@ -167,3 +167,37 @@ pub struct Budget21Summary {
     #[serde(rename = "主な増減理由")]
     pub reason_for_change: Option<String>,
 }
+
+// 2-2_予算・執行_予算種別・歳出予算項目
+#[derive(Debug, Deserialize)]
+pub struct Budget22Item {
+    #[serde(rename = "予算事業ID")]
+    pub project_id: i64,
+
+    #[serde(rename = "予算年度")]
+    pub budget_year: i32,
+
+    #[serde(rename = "会計区分")]
+    pub account_category: String,
+
+    #[serde(rename = "予算種別")]
+    pub budget_category: String,
+
+    #[serde(rename = "項")]
+    pub budget_section: Option<String>,
+
+    #[serde(rename = "目")]
+    pub budget_item: Option<String>,
+
+    #[serde(rename = "歳出予算項目の補足情報")]
+    pub additional_info: Option<String>,
+
+    #[serde(rename = "予算額（歳出予算項目ごと）")]
+    pub budget_amount: i64,
+
+    #[serde(rename = "翌年度要求額（歳出予算項目ごと）")]
+    pub request_budget: Option<f64>,
+
+    #[serde(rename = "備考（歳出予算項目ごと）")]
+    pub remarks: Option<String>,
+}

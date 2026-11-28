@@ -38,3 +38,28 @@ where
     let reader = csv::Reader::from_path(matches.remove(0))?;
     Ok(reader.into_deserialize::<T>())
 }
+
+/// 法令IDの先頭3桁（元号コード＋元号年）から西暦を算出する
+pub fn parse_law_year(law_id: &str) -> Option<i32> {
+    let prefix = law_id.get(..3)?;
+    if !prefix.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+
+    let era = prefix.as_bytes()[0];
+    let era_year = prefix[1..].parse::<i32>().ok()?;
+    if era_year == 0 {
+        return None;
+    }
+
+    let first_year = match era {
+        b'1' => 1868, // 明治
+        b'2' => 1912, // 大正
+        b'3' => 1926, // 昭和
+        b'4' => 1989, // 平成
+        b'5' => 2019, // 令和
+        _ => return None,
+    };
+
+    Some(first_year + era_year - 1)
+}

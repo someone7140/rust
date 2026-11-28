@@ -318,7 +318,7 @@ pub async fn import_basicinfo13_policy(
     let policy_rows = policy_itr.collect::<Result<Vec<_>, _>>()?;
 
     let mut law_id_set = HashSet::<String>::new();
-    let mut laws: Vec<(String, String, String)> = Vec::new();
+    let mut laws: Vec<(String, String, String, Option<i32>)> = Vec::new();
     for row in policy_rows {
         if let Some(intermediate_data) = basic_info_map.get_mut(&row.project_id) {
             intermediate_data.policy = row.policy;
@@ -338,17 +338,24 @@ pub async fn import_basicinfo13_policy(
                 && !number.is_empty()
                 && law_id_set.insert(id.clone())
             {
-                laws.push((id, name, number));
+                let year = csv_util::parse_law_year(&id);
+                laws.push((id, name, number, year));
             }
         }
     }
 
     Query::<List<Law>>::all().delete().exec(db).await?;
-    batch_insert::<Law, _, _>(db, &laws, Law::create_many, |(id, name, number), law| {
-        law.id(id.clone())
-            .name(name.clone())
-            .law_number(number.clone())
-    })
+    batch_insert::<Law, _, _>(
+        db,
+        &laws,
+        Law::create_many,
+        |(id, name, number, year), law| {
+            law.id(id.clone())
+                .name(name.clone())
+                .law_number(number.clone())
+                .year(*year)
+        },
+    )
     .await?;
 
     Ok(())

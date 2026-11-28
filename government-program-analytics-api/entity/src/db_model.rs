@@ -59,6 +59,7 @@ pub struct Law {
     pub id: String,
     pub name: String,
     pub law_number: String,
+    pub year: Option<i32>,
 }
 
 // 基本情報
@@ -122,4 +123,52 @@ pub struct BudgetSummary {
     pub carried_forward_budget: i64,
     pub request_budget: i64,
     pub reason_for_change: Option<String>,
+}
+
+// 会計区分
+#[derive(Debug, toasty::Model)]
+pub struct AccountCategory {
+    #[key]
+    pub id: i64,
+    pub name: String,
+}
+
+// 予算種別
+#[derive(Debug, toasty::Model)]
+pub struct BudgetCategory {
+    #[key]
+    pub id: i64,
+    pub name: String,
+}
+
+// 予算の項
+#[derive(Debug, toasty::Model)]
+pub struct BudgetSection {
+    #[key]
+    pub id: i64,
+    pub name: String,
+}
+
+// 予算の目
+#[derive(Debug, toasty::Model)]
+pub struct BudgetItem {
+    #[key]
+    pub id: i64,
+    pub name: String,
+}
+
+// 予算詳細
+#[derive(Debug, toasty::Model)]
+pub struct BudgetDetail {
+    #[key]
+    pub project_id: i64,
+    #[key]
+    pub budget_year: i32,
+    pub account_category_id: i64,
+    pub budget_category_id: i64,
+    pub budget_section_id: Option<i64>,
+    pub budget_item_id: i64,
+    pub budget_amount: i64,
+    pub request_budget: Option<i64>,
+    pub remarks: Option<String>,
 }
